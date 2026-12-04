@@ -16,6 +16,7 @@ from tests.sample_data import create_test_data
 
 
 def invalid_examples():
+    """Erstelle Daten mit fehlenden Feldern oder ungültigen Übungsreferenzen."""
     examples = []
     for key in ["format", "exercises", "workouts", "weekly_goal"]:
         data = create_test_data()

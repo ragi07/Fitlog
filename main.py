@@ -1,4 +1,4 @@
-"""Hauptmenü für FitLog mit einem gemeinsamen Datenbestand."""
+"""Hauptmenü und gemeinsamer Programmablauf von FitLog."""
 from copy import deepcopy
 
 from exercises import show_exercises, add_exercise, search_exercises
@@ -25,14 +25,14 @@ MENU_OPTIONS = {
 
 
 def show_menu():
-    """Zeige die vereinbarten Menüpunkte an."""
+    """Zeige die verfügbaren Menüpunkte mit ihren Auswahlnummern."""
     print("\nFitLog")
     for number, label in MENU_OPTIONS.items():
         print(f"{number}: {label}")
 
 
 def main(data=None):
-    """Starte das Menü mit einem gemeinsamen Datenbestand."""
+    """Lade die Daten und führe Menüaktionen bis zum Beenden aus."""
     if data is None:
         data = load_data()
     if data is None:
@@ -48,9 +48,11 @@ def main(data=None):
 
         previous_data = None
         if choice in ["2", "4", "5", "9"]:
-            # Erst nach erfolgreichem Schreiben gilt die Änderung dauerhaft.
+
+            # Eine tiefe Kopie sichert auch die enthaltenen Listen.
             previous_data = deepcopy(data)
 
+        # Nach einer Rücknahme die aktuellen Listen erneut zuweisen.
         exercises = data["exercises"]
         workouts = data["workouts"]
 

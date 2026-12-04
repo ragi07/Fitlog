@@ -1,25 +1,26 @@
-"""Auswertungen für die FitLog-Trainingsdaten."""
+"""Historie, Gewichtsfortschritt und Volumen der Trainingsdaten."""
 
 from exercises import sort_key
 
 
 def workout_date(workout):
-    """Gib das Datum für die Sortierung zurück."""
+    """Gib das Datum im Format YYYY-MM-DD als Sortierwert zurück."""
     return workout["date"]
 
 
 def get_history(workouts, exercise_id=None):
-    """Sortiere passende Trainings, ohne die gespeicherte Liste zu ändern."""
+    """Gib passende Trainings als neue, nach Datum sortierte Liste zurück."""
     history = []
     for workout in workouts:
         if exercise_id is None or workout["exercise_id"] == exercise_id:
             history.append(workout)
 
+    # Bei gleichem Datum bleibt die Erfassungsreihenfolge erhalten.
     return sorted(history, key=workout_date)
 
 
 def select_exercise(exercises, allow_all=False):
-    """Wähle eine Übungs-ID. None bedeutet alle oder Abbrechen."""
+    """Lies eine Übungs-ID; None steht für alle oder für einen Abbruch."""
     if not exercises:
         print("No exercises available.")
         return None
@@ -50,7 +51,7 @@ def select_exercise(exercises, allow_all=False):
 
 
 def show_history(exercises, workouts):
-    """Zeige die Historie mit einem optionalen Übungsfilter."""
+    """Zeige die Trainingshistorie mit einem optionalen Übungsfilter."""
     if not workouts:
         print("No workouts available.")
         return
@@ -61,6 +62,7 @@ def show_history(exercises, workouts):
         print("No workouts for this exercise.")
         return
 
+    # Über die Übungs-ID lassen sich Namen für die Trainings nachschlagen.
     exercise_names = {}
     for exercise in exercises:
         exercise_names[exercise["id"]] = exercise["name"]
@@ -75,7 +77,7 @@ def show_history(exercises, workouts):
 
 
 def get_progress(workouts, exercise_id):
-    """Vergleiche das erste und letzte Gewicht der gewählten Übung."""
+    """Ermittle erstes, letztes und bestes Gewicht sowie die Veränderung."""
     history = get_history(workouts, exercise_id)
     if len(history) < 2:
         return None
@@ -97,7 +99,7 @@ def get_progress(workouts, exercise_id):
 
 
 def show_progress(exercises, workouts):
-    """Zeige die Gewichte und ihre Veränderung für eine einzelne Übung."""
+    """Zeige die Gewichte und ihre Veränderung für eine gewählte Übung."""
     exercise_id = select_exercise(exercises)
     if exercise_id is None:
         return
@@ -114,12 +116,13 @@ def show_progress(exercises, workouts):
 
 
 def volume_total(group_volume):
-    """Gib das Volumen einer Muskelgruppe für die Sortierung zurück."""
+    """Gib die Volumensumme einer Muskelgruppe als Sortierwert zurück."""
     return group_volume["volume"]
 
 
 def get_volume_by_muscle_group(exercises, workouts):
-    """Berechne das Gesamtvolumen pro Muskelgruppe für US9."""
+    """Summiere Sätze mal Wiederholungen mal Gewicht je Muskelgruppe."""
+    # Die Übungs-ID verbindet jedes Training mit seiner Muskelgruppe.
     exercise_groups = {}
     for exercise in exercises:
         exercise_groups[exercise["id"]] = exercise["muscle_group"]
@@ -144,7 +147,7 @@ def get_volume_by_muscle_group(exercises, workouts):
 
 
 def show_volume(exercises, workouts):
-    """Zeige die Gruppensummen, ohne Trainingsdaten zu verändern."""
+    """Zeige das Gesamtvolumen der Muskelgruppen absteigend sortiert."""
     if not workouts:
         print("No workouts available.")
         return

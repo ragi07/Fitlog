@@ -1,9 +1,11 @@
+"""Übungskatalog mit Anzeige, Suche und Erfassung neuer Übungen."""
+
 DEFAULT_EXERCISES = [
     {
         "id": 1,
         "name": "Bench Press",
         "muscle_group": "Chest"
-    },            
+    },
         {
         "id": 2,
         "name": "Pull Up",
@@ -40,36 +42,39 @@ MUSCLE_GROUPS = [
 ]
 
 def show_exercises(exercises):
+        """Zeige Übungen sortiert nach Muskelgruppe und Name."""
         if not exercises:
             print("No exercises available.")
             return
 
-        
+
         sorted_exercises = sorted(exercises, key=sort_key)
-    
-    
+
+
         for exercise in sorted_exercises:
             print(
             f'{exercise["muscle_group"]}: {exercise["name"]}'
             )
-        
+
 def sort_key(exercise):
+    """Gib zuerst die Muskelgruppe, dann den Namen als Sortierwerte zurück."""
     return exercise["muscle_group"], exercise["name"]
 
 def clean_exercise_name(name):
-    name = name.strip() 
+    """Bereinige Leerzeichen; gib bei ungültiger Länge None zurück."""
+    name = name.strip()
 
     while "  " in name:
         name = name.replace("  ", " ")
-        
+
     if len(name) < 1 or len(name) > 60:
         return None
-    
+
     return name
 
 
-
 def exercise_exists(exercises, name):
+    """Prüfe ohne Beachtung der Gross-/Kleinschreibung auf gleiche Namen."""
     for exercise in exercises:
         if exercise["name"].lower() == name.lower():
             return True
@@ -77,6 +82,7 @@ def exercise_exists(exercises, name):
     return False
 
 def add_exercise(exercises):
+    """Frage eine neue Übung ab und ergänze sie mit eindeutiger ID."""
     while True:
         name = input("Exercise name: ")
         name = clean_exercise_name(name)
@@ -108,6 +114,7 @@ def add_exercise(exercises):
 
     muscle_group = MUSCLE_GROUPS[int(muscle_choice) - 1]
 
+    # Der spätere Import vermeidet einen Kreis mit storage.py.
     from storage import next_id
 
     exercise = {
@@ -117,23 +124,24 @@ def add_exercise(exercises):
     }
 
     exercises.append(exercise)
-    
+
 
 def search_exercises(exercises):
+    """Suche Teilwörter in Übungsnamen und Muskelgruppen."""
     search_term = input("Search exercise: ")
 
     if search_term == "":
         show_exercises(exercises)
         return
-    
+
     found = False
 
     for exercise in exercises:
                 if search_term.lower() in exercise["name"].lower() or search_term.lower() in exercise["muscle_group"].lower():
                                  found = True
                                  print(f'{exercise["muscle_group"]}: {exercise["name"]}')
-                
+
     if not found:
         print("No matches.")
 
-                
+

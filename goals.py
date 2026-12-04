@@ -1,18 +1,22 @@
+"""Wochenziel, verschiedene Trainingstage und erreichte Wochenserien."""
+
 import datetime
 
 from validation import read_int, read_yes_no
 
 
 def week_start(day):
-    """Gibt den Montag der Woche zurück"""
-    # weekday(): Montag = 0 ... Sonntag = 6
+    """Gib den Montag der Woche des übergebenen Datums zurück."""
+
+    # weekday zählt Montag als null und Sonntag als sechs.
     return day - datetime.timedelta(days=day.weekday())
 
 
 def count_training_days(workouts, monday):
-    """Zählt die Trainingstage von Montag bis Sonntag"""
+    """Zähle verschiedene Trainingstage von Montag bis Sonntag."""
     sunday = monday + datetime.timedelta(days=6)
-    # set: gleicher Tag zählt nur einmal
+
+    # Ein Datum zählt auch bei mehreren Trainingseinträgen nur einmal.
     days = set()
     for workout in workouts:
         day = datetime.date.fromisoformat(workout["date"])
@@ -22,8 +26,9 @@ def count_training_days(workouts, monday):
 
 
 def count_streak(workouts, goal):
-    """Zählt Wochen in Folge mit erreichtem Ziel (ohne aktuelle Woche)"""
-    # Mit der Vorwoche beginnen und rückwärts zählen
+    """Zähle erreichte Wochen in Folge, beginnend mit der Vorwoche."""
+
+    # Die laufende Woche zählt noch nicht zur Serie.
     monday = week_start(datetime.date.today()) - datetime.timedelta(days=7)
     streak = 0
     while count_training_days(workouts, monday) >= goal:
@@ -33,7 +38,7 @@ def count_streak(workouts, goal):
 
 
 def weekly_goal_menu(workouts, goal):
-    """Zeige das Wochenziel und gib das bestätigte Ziel zurück."""
+    """Zeige die Wochenauswertung und gib das bestätigte Ziel zurück."""
     days = count_training_days(workouts, week_start(datetime.date.today()))
     print(f"Training days this week: {days} of {goal}")
     print(f"Streak: {count_streak(workouts, goal)} week(s) in a row")

@@ -12,6 +12,7 @@ from tests.sample_data import create_test_data
 
 
 def capture(function, inputs, *args):
+    """Führe eine Funktion mit vorgegebenen Eingaben aus und erfasse ihre Ausgabe."""
     output = StringIO()
     with patch("builtins.input", side_effect=inputs):
         with patch("main.input", return_value=""), redirect_stdout(output):

@@ -1,25 +1,27 @@
+"""Export der aktuellen Trainingswoche als CSV-Datei für Excel."""
+
 import csv
 import datetime
 import os
 
 from goals import week_start, count_training_days
 
-# Ordner für die CSV-Berichte
+
 REPORT_FOLDER = "reports"
-# Spalten in der vorgegebenen Reihenfolge
+
 HEADER = ["date", "exercise", "muscle_group", "sets", "reps",
           "weight", "volume"]
 
 
 def make_safe(text):
-    """Setzt ein ' vor Text, den Excel sonst als Formel ausführen würde"""
+    """Schütze Textfelder davor, in Excel als Formel gelesen zu werden."""
     if text.startswith(("=", "+", "-", "@")):
         return "'" + text
     return text
 
 
 def find_exercise(exercises, exercise_id):
-    """Gibt die Übung mit dieser ID zurück"""
+    """Gib die Übung mit der gesuchten ID zurück, sonst None."""
     for exercise in exercises:
         if exercise["id"] == exercise_id:
             return exercise
@@ -27,18 +29,20 @@ def find_exercise(exercises, exercise_id):
 
 
 def export_weekly_report(exercises, workouts, goal, today=None):
-    """Exportiert die Trainings der laufenden Woche als CSV (US12)"""
-    # today kann man zum Testen mitgeben, sonst gilt das heutige Datum
+    """Exportiere die Trainingswoche und zeige ihre Zusammenfassung."""
+
+    # Ein vorgegebenes Datum ermöglicht Tests unabhängig vom heutigen Tag.
     if today is None:
         today = datetime.date.today()
     monday = week_start(today)
     sunday = monday + datetime.timedelta(days=6)
 
-    # ISO-Jahr und ISO-Kalenderwoche passen auch beim Jahreswechsel
+
+    # ISO-Jahr und ISO-Woche bleiben auch über den Jahreswechsel passend.
     year, week, weekday = today.isocalendar()
     path = f"{REPORT_FOLDER}/weekly_report_{year}_CW{week:02d}.csv"
 
-    # Eine Zeile pro Training von Montag bis Sonntag
+
     rows = []
     total_volume = 0
     for workout in workouts:
@@ -59,8 +63,9 @@ def export_weekly_report(exercises, workouts, goal, today=None):
 
     try:
         os.makedirs(REPORT_FOLDER, exist_ok=True)
-        # "w" ersetzt einen alten Bericht derselben Woche
-        # utf-8-sig: Excel zeigt damit Umlaute richtig an
+
+
+        # Mit BOM für Excel; ersetze den Bericht derselben Woche.
         with open(path, "w", encoding="utf-8-sig", newline="") as f:
             writer = csv.writer(f, delimiter=";")
             writer.writerow(HEADER)
@@ -72,7 +77,7 @@ def export_weekly_report(exercises, workouts, goal, today=None):
     if len(rows) == 0:
         print("No workouts this week. The file only contains the header row.")
 
-    # Zusammenfassung nach dem Export
+
     training_days = count_training_days(workouts, monday)
     print(f"Report saved: {path}")
     print(f"Training days: {training_days}")
