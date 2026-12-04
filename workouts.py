@@ -129,7 +129,7 @@ def log_workout(exercises, workouts):
     workouts.append(workout)
 
     # Bestätigung US4: alle Werte anzeigen
-    print("Workout saved:")
+    print("Workout entered:")
     # Datum anzeigen
     print(f" Date:   {workout['date']}")
     # Übung mit Muskelgruppe anzeigen
@@ -229,3 +229,4 @@ def delete_workout(exercises, workouts):
     print("Workout deleted.")
     # Gibt den gelöschten Eintrag zurück, damit main.py speichern kann
     return deleted
+

@@ -21,6 +21,7 @@ python main.py
 
 Unter Windows funktioniert auch `py main.py`, unter Linux/macOS `python3 main.py`.
 Das Menü bietet die Optionen 1 bis 10; mit `0` wird das Programm beendet.
+Nach jeder Aktion bleibt das Ergebnis bis zum Drücken von Enter sichtbar.
 
 Beim ersten Start legt FitLog sechs Standardübungen, eine leere Trainingsliste
 und das Wochenziel 3 an. Die Daten liegen in `data/fitlog.json`.
@@ -81,6 +82,8 @@ Steigt das Gewicht beim nächsten Training von 50 auf 55 kg, zeigt der Fortschri
 | `goals.py`, `report.py` | Wochenziel, Serie und CSV-Export |
 
 Hinzufügen, Erfassen, Löschen und Zieländerungen werden sofort gespeichert.
+Die Daten werden beim Laden und vor dem Schreiben auf gültige Felder,
+Werte und Übungsreferenzen geprüft. Die Speicherfehler behandelt `storage.py`.
 Schlägt das Schreiben fehl, wird die Änderung zurückgenommen; die bisherige Datei bleibt erhalten.
 Beschädigte vorhandene Daten werden beim Start mit einer Fehlermeldung abgelehnt.
 
@@ -94,7 +97,7 @@ Persönliche Daten und erzeugte Berichte werden nicht ins Repository übernommen
 python -m unittest discover -s tests -v
 ```
 
-**Stand 23. November 2026: 68 automatische Tests bestanden.**
+**Stand 4. Dezember 2026: 76 automatische Tests bestanden.**
 Geprüft werden unter anderem Berechnungen, Fehleingaben, Speicherfehler und
 der vollständige Menüablauf mit einem echten Programmneustart.
 Dateitests verwenden temporäre Ordner und erfundene Daten.
@@ -113,3 +116,4 @@ für einen gefüllten aktuellen Wochenbericht neue Trainings mit heutigem Datum 
 - [Datenmodell](docs/datenmodell.md)
 - [User Stories und Zuständigkeiten](docs/user_stories.md)
 - [Testprotokoll](docs/testprotokoll.md)
+

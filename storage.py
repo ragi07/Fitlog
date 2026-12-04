@@ -1,6 +1,7 @@
 import datetime
 import json
 import os
+from copy import deepcopy
 from exercises import DEFAULT_EXERCISES
 
 # Dateipfad wo alle Fitlog Daten gespeichert werden
@@ -8,38 +9,54 @@ DATA_FILE = "data/fitlog.json"
 # Erlaubte Muskelgruppen
 MUSCLE_GROUPS = ["Chest", "Back", "Legs", "Shoulders", "Arms", "Core"]
 
-def save_data(data):
-    """Zum Speichern der Daten in JSON"""
-    # Legt den Ordner data an falls noch nicht existiert
-    os.makedirs("data", exist_ok=True)
+def save_data(data, previous_data=None):
+    """Prüfe und speichere Daten; nimm fehlgeschlagene Änderungen zurück."""
+    if previous_data is not None and data == previous_data:
+        return True
 
-    # Zuerst in temporäre Datei schreiben, damit alte Datei bei Fehler erhalten bleibt
-    temp_file = DATA_FILE + ".tmp"
-    with open(temp_file, "w", encoding="utf-8") as f:
-        # indent=2 --> Gut lesbare Datei / ensure_ascii=False --> Umlaute bleiben erhalten
-        json.dump(data, f, indent=2, ensure_ascii=False)
-    # Erst wenn alles geschrieben ist: alte Datei ersetzen
-    os.replace(temp_file, DATA_FILE)
+    try:
+        check_data(data)
+        os.makedirs("data", exist_ok=True)
+        # Erst vollständig schreiben, dann die bisherige Datei ersetzen.
+        temp_file = DATA_FILE + ".tmp"
+        with open(temp_file, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        os.replace(temp_file, DATA_FILE)
+    except (OSError, ValueError, TypeError) as error:
+        print(f"Could not save the data: {error}")
+        if previous_data is not None:
+            data.clear()
+            data.update(previous_data)
+            print("Change cancelled. Previous data restored.")
+        return False
+
+    if previous_data is not None:
+        print("Changes saved.")
+    return True
 
 
 def load_data():
     """Daten aus JSON laden"""
-    # Beim ersten Start, Startdaten anlegen und speichern
-    if not os.path.exists(DATA_FILE):
-        data = {
-            "format": "fitlog-v1",
-            "exercises": DEFAULT_EXERCISES,
-            "workouts": [],
-            "weekly_goal": 3,
-        }
-        save_data(data)
-        return data
-    
     try:
+        # Eigene Listen verwenden, damit der Standardkatalog gleich bleibt.
+        if not os.path.exists(DATA_FILE):
+            data = {
+                "format": "fitlog-v1",
+                "exercises": deepcopy(DEFAULT_EXERCISES),
+                "workouts": [],
+                "weekly_goal": 3,
+            }
+            if not save_data(data):
+                return None
+            return data
+
         with open(DATA_FILE, "r", encoding="utf-8") as f:
             # JSON Text --> Dict.
             data = json.load(f)
         check_data(data)
+    except OSError as error:
+        print(f"Could not load the training data: {error}")
+        return None
     except ValueError as error:
         # Fehlerhafte Datei: Meldung ausgeben und Programm stoppen
         print("Error in", DATA_FILE, "-", error)
@@ -135,5 +152,6 @@ def next_id(items):
     if len(items) == 0:
         return 1
     return max(item["id"] for item in items) + 1
+
 
 

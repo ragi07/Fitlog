@@ -14,7 +14,7 @@ from tests.sample_data import create_test_data
 def capture(function, inputs, *args):
     output = StringIO()
     with patch("builtins.input", side_effect=inputs):
-        with redirect_stdout(output):
+        with patch("main.input", return_value=""), redirect_stdout(output):
             function(*args)
     return output.getvalue()
 
@@ -49,31 +49,46 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(get_history(self.data["workouts"], 99), [])
 
     def test_all_filter_shows_all_rows_and_fields(self):
-        output = capture(show_history, ["0"], self.data)
+        output = capture(
+            show_history, ["0"],
+            self.data["exercises"], self.data["workouts"]
+        )
         self.assertIn("2026-10-10 | Bench Press | 3 | 10 | 40 kg", output)
         self.assertIn("2026-10-15 | Row | 2 | 12 | 30 kg", output)
         self.assertEqual(output.count("2026-10-20 | Bench Press"), 2)
 
     def test_numbered_filter_maps_to_id_not_list_position(self):
         # Back ist Auswahl 1, Chest Auswahl 2; die IDs sind 20 und 10.
-        output = capture(show_history, ["2"], self.data)
+        output = capture(
+            show_history, ["2"],
+            self.data["exercises"], self.data["workouts"]
+        )
         rows = [line for line in output.splitlines() if " | " in line]
         self.assertFalse(any(" | Row | " in line for line in rows))
         self.assertEqual(sum(" | Bench Press | " in row for row in rows), 3)
 
     def test_empty_history_prints_message_without_prompt(self):
         self.data["workouts"] = []
-        output = capture(show_history, [], self.data)
+        output = capture(
+            show_history, [],
+            self.data["exercises"], self.data["workouts"]
+        )
         self.assertIn("No workouts available.", output)
 
     def test_filter_without_matches_prints_message(self):
         self.data["workouts"] = [self.data["workouts"][0]]
-        output = capture(show_history, ["1"], self.data)
+        output = capture(
+            show_history, ["1"],
+            self.data["exercises"], self.data["workouts"]
+        )
         self.assertIn("No workouts for this exercise.", output)
 
     def test_invalid_selection_retries_without_changing_data(self):
         before = deepcopy(self.data)
-        output = capture(show_history, ["abc", "", "3", "2"], self.data)
+        output = capture(
+            show_history, ["abc", "", "3", "2"],
+            self.data["exercises"], self.data["workouts"]
+        )
         self.assertEqual(output.count("Please enter a whole number."), 2)
         self.assertIn("Please choose a number from 0 to 2.", output)
         self.assertEqual(self.data, before)
@@ -106,4 +121,5 @@ class HistoryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 

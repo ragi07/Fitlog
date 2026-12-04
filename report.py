@@ -26,7 +26,7 @@ def find_exercise(exercises, exercise_id):
     return None
 
 
-def export_weekly_report(data, today=None):
+def export_weekly_report(exercises, workouts, goal, today=None):
     """Exportiert die Trainings der laufenden Woche als CSV (US12)"""
     # today kann man zum Testen mitgeben, sonst gilt das heutige Datum
     if today is None:
@@ -41,10 +41,10 @@ def export_weekly_report(data, today=None):
     # Eine Zeile pro Training von Montag bis Sonntag
     rows = []
     total_volume = 0
-    for workout in data["workouts"]:
+    for workout in workouts:
         day = datetime.date.fromisoformat(workout["date"])
         if monday <= day <= sunday:
-            exercise = find_exercise(data["exercises"], workout["exercise_id"])
+            exercise = find_exercise(exercises, workout["exercise_id"])
             volume = workout["sets"] * workout["reps"] * workout["weight"]
             total_volume += volume
             rows.append([
@@ -73,8 +73,7 @@ def export_weekly_report(data, today=None):
         print("No workouts this week. The file only contains the header row.")
 
     # Zusammenfassung nach dem Export
-    training_days = count_training_days(data["workouts"], monday)
-    goal = data["weekly_goal"]
+    training_days = count_training_days(workouts, monday)
     print(f"Report saved: {path}")
     print(f"Training days: {training_days}")
     print(f"Total volume: {total_volume} kg")
@@ -83,3 +82,4 @@ def export_weekly_report(data, today=None):
     else:
         print(f"Weekly goal ({goal} days): not reached")
     return path
+

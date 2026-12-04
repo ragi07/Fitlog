@@ -1,4 +1,4 @@
-# Teststand vom 23. November 2026
+# Teststand vom 4. Dezember 2026
 
 ## Wiederholbare Tests
 
@@ -8,7 +8,7 @@ Im Projektordner:
 python -m unittest discover -s tests -v
 ```
 
-Ergebnis: 68 Tests bestanden.
+Ergebnis: 76 Tests bestanden.
 
 | Bereich | Geprüft |
 | --- | --- |
@@ -75,7 +75,20 @@ Alle 68 automatischen Tests bestehen am 23. November erneut.
 - Jede Person erklärt ihre drei User Stories und die verwendeten Daten.
 - Den Menüablauf für die Präsentation gemeinsam durchspielen.
 
-Eine kleine Unstimmigkeit bleibt bei der Ausgabe: `workouts.py` meldet
-„Workout saved“ bereits vor dem Dateischreiben in `main.py`. Bei einem
-Schreibfehler folgen Fehlermeldung und Rücknahme korrekt; die vorzeitige
-Erfolgsmeldung sollte noch angepasst werden.
+## Anpassungen nach dem Coaching
+
+- Einheitliche Speicherung für Übungen, Trainings und Wochenziel in `storage.py`.
+- Prüfung fehlender Felder, doppelter Übungs-IDs und unbekannter Übungsreferenzen
+  beim Laden und vor dem Schreiben (15 ungültige Varianten je Test).
+- Schreibfehler beim Anlegen des Ordners, Schreiben und Ersetzen der Datei
+  stellen den vorherigen Datenbestand wieder her.
+- Ein teilweise geschriebener temporärer Datenbestand ersetzt die alte Datei nicht.
+- Nach einer zurückgenommenen Änderung kann die nächste Aktion erfolgreich
+  speichern; sie arbeitet mit den wiederhergestellten Listen.
+- Ein Schreibfehler beim ersten Start öffnet kein Menü mit ungespeicherten Daten.
+- Jede Menüaktion wartet auf Enter; Beenden benötigt keine zusätzliche Eingabe.
+- Der echte Konsolenablauf einschliesslich Neustart enthält die Enter-Pausen.
+
+`workouts.py` zeigt vor dem Dateischreiben jetzt „Workout entered“.
+Die Meldung „Changes saved“ erscheint erst nach erfolgreicher Speicherung.
+

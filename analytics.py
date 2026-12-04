@@ -49,20 +49,20 @@ def select_exercise(exercises, allow_all=False):
         print(f"Please choose a number from 0 to {len(ordered_exercises)}.")
 
 
-def show_history(data):
+def show_history(exercises, workouts):
     """Zeige die Historie mit einem optionalen Übungsfilter."""
-    if not data["workouts"]:
+    if not workouts:
         print("No workouts available.")
         return
 
-    exercise_id = select_exercise(data["exercises"], allow_all=True)
-    history = get_history(data["workouts"], exercise_id)
+    exercise_id = select_exercise(exercises, allow_all=True)
+    history = get_history(workouts, exercise_id)
     if not history:
         print("No workouts for this exercise.")
         return
 
     exercise_names = {}
-    for exercise in data["exercises"]:
+    for exercise in exercises:
         exercise_names[exercise["id"]] = exercise["name"]
 
     print("Date | Exercise | Sets | Reps | Weight")
@@ -96,13 +96,13 @@ def get_progress(workouts, exercise_id):
     }
 
 
-def show_progress(data):
+def show_progress(exercises, workouts):
     """Zeige die Gewichte und ihre Veränderung für eine einzelne Übung."""
-    exercise_id = select_exercise(data["exercises"])
+    exercise_id = select_exercise(exercises)
     if exercise_id is None:
         return
 
-    progress = get_progress(data["workouts"], exercise_id)
+    progress = get_progress(workouts, exercise_id)
     if progress is None:
         print("Not enough entries (at least 2 needed).")
         return
@@ -143,16 +143,15 @@ def get_volume_by_muscle_group(exercises, workouts):
     return sorted(result, key=volume_total, reverse=True)
 
 
-def show_volume(data):
+def show_volume(exercises, workouts):
     """Zeige die Gruppensummen, ohne Trainingsdaten zu verändern."""
-    if not data["workouts"]:
+    if not workouts:
         print("No workouts available.")
         return
 
-    volumes = get_volume_by_muscle_group(
-        data["exercises"], data["workouts"]
-    )
+    volumes = get_volume_by_muscle_group(exercises, workouts)
     print("Muscle group | Volume (sets x reps x kg)")
     for group in volumes:
         print(f"{group['muscle_group']}: {group['volume']:g}")
+
 
