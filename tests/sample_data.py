@@ -2,6 +2,7 @@
 
 
 def create_test_data():
+    """Erstelle für jeden Test einen unabhängigen, gültigen Datenbestand."""
     return {
         "format": "fitlog-v1",
         "exercises": [
@@ -20,3 +21,4 @@ def create_test_data():
         ],
         "weekly_goal": 3,
     }
+

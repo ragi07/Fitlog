@@ -228,6 +228,7 @@ Jede Anwendung muss die folgenden drei Kriterien erfüllen (siehe Projektrichtli
 ### 1. Interaktive Anwendung (Konsoleneingabe)
 
 Die Bedienung läuft über ein Hauptmenü in der Konsole (Optionen `1` bis `10`, `0` beendet das Programm mit `Goodbye!`).
+Nach jeder Aktion bleibt das Ergebnis bis zum Drücken von Enter sichtbar.
 Die trainierende Person kann:
 - Übungen anzeigen, hinzufügen und suchen
 - Trainings erfassen und löschen
@@ -271,7 +272,7 @@ Die trainierende Person kann:
   ```
 - **Übungsname:** `clean_exercise_name` in `exercises.py` bereinigt den Namen und prüft die Länge 1–60; `exercise_exists` verhindert Duplikate.
 
-**Gespeicherte Daten** werden beim Laden in `storage.py` geprüft: Sind alle Felder vorhanden, haben sie den richtigen Typ und gibt es die Übung zu jedem Training wirklich?
+**Gespeicherte Daten** werden beim Laden und vor dem Schreiben in `storage.py` geprüft: Sind alle Felder vorhanden, haben sie den richtigen Typ und gibt es die Übung zu jedem Training wirklich?
 
 ```python
 for key in ["format", "exercises", "workouts", "weekly_goal"]:
@@ -300,6 +301,8 @@ Die Anwendung liest und schreibt Daten in Dateien:
   }
   ```
   Gespeichert wird zuerst in eine temporäre Datei; erst wenn das klappt, wird die alte Datei ersetzt.
+  `storage.py` behandelt Speicherfehler für Übungen, Trainings und Wochenziele gemeinsam.
+  Schlägt das Speichern fehl, wird der vorherige Datenbestand im Arbeitsspeicher wiederhergestellt.
 - **Ausgabe:** `reports/weekly_report_YYYY_CWxx.csv` – Wochenbericht für Excel.
   ```text
   date;exercise;muscle_group;sets;reps;weight;volume
@@ -346,7 +349,6 @@ Fitlog/
 | Funktion | Was sie macht |
 |----------|---------------|
 | `show_menu()` | Zeigt die Menüpunkte `0` bis `10` an. |
-| `save_changes(data, previous_data)` | Speichert eine Änderung; schlägt das fehl, wird der vorherige Stand wiederhergestellt. |
 | `main(data=None)` | Lädt die Daten, zeigt das Menü in einer Schleife und ruft je nach Wahl die passende Funktion auf. |
 
 #### `exercises.py` (Rudina)
@@ -389,19 +391,19 @@ Fitlog/
 | `workout_date(workout)` | Liefert das Datum eines Trainings als Sortierschlüssel. |
 | `get_history(workouts, exercise_id=None)` | Gibt die passenden Trainings nach Datum sortiert zurück, ohne die gespeicherte Liste zu ändern. |
 | `select_exercise(exercises, allow_all=False)` | Lässt eine Übung wählen; `0` bedeutet „alle“ bzw. Abbrechen. |
-| `show_history(data)` | Zeigt die Historie, optional gefiltert nach einer Übung (US7). |
+| `show_history(exercises, workouts)` | Zeigt die Historie, optional gefiltert nach einer Übung (US7). |
 | `get_progress(workouts, exercise_id)` | Berechnet erstes, letztes und bestes Gewicht sowie die Veränderung; `None` bei weniger als 2 Einträgen. |
-| `show_progress(data)` | Zeigt den Fortschritt einer gewählten Übung an (US8). |
+| `show_progress(exercises, workouts)` | Zeigt den Fortschritt einer gewählten Übung an (US8). |
 | `volume_total(group_volume)` | Liefert das Volumen einer Gruppe als Sortierschlüssel. |
 | `get_volume_by_muscle_group(exercises, workouts)` | Summiert Sätze × Wiederholungen × Gewicht je Muskelgruppe, absteigend sortiert. |
-| `show_volume(data)` | Zeigt das Volumen je Muskelgruppe an (US9). |
+| `show_volume(exercises, workouts)` | Zeigt das Volumen je Muskelgruppe an (US9). |
 
 #### `storage.py` (Patrick)
 
 | Funktion | Was sie macht |
 |----------|---------------|
-| `save_data(data)` | Schreibt alle Daten über eine temporäre Datei sicher nach `data/fitlog.json`. |
-| `load_data()` | Lädt und prüft die Daten; legt beim ersten Start die Startdaten an. |
+| `save_data(data, previous_data=None)` | Prüft und schreibt die Daten über eine temporäre Datei; stellt bei Fehlern den übergebenen Vorzustand wieder her. Gibt `True` bei Erfolg und `False` bei einem Fehler zurück. |
+| `load_data()` | Lädt und prüft die Daten; legt beim ersten Start die Startdaten an. Gibt bei Dateizugriffsfehlern `None` zurück; beschädigte Daten führen zum Programmabbruch. |
 | `check_data(data)` | Prüft die Hauptfelder `format`, `exercises`, `workouts` und `weekly_goal`. |
 | `check_exercises(exercises)` | Prüft jede Übung (ID, Name, Muskelgruppe) und gibt die Liste der Übungs-IDs zurück. |
 | `check_workouts(workouts, exercise_ids)` | Prüft jedes Training, auch ob die Übung existiert. |
@@ -416,7 +418,7 @@ Fitlog/
 | `week_start(day)` | Gibt den Montag der Woche zurück. |
 | `count_training_days(workouts, monday)` | Zählt die verschiedenen Trainingstage von Montag bis Sonntag. |
 | `count_streak(workouts, goal)` | Zählt, wie viele Wochen in Folge (ab der Vorwoche) das Ziel erreicht wurde. |
-| `weekly_goal_menu(data)` | Zeigt Wochenstand und Serie an und lässt das Ziel ändern (US11). |
+| `weekly_goal_menu(workouts, goal)` | Zeigt Wochenstand und Serie an und gibt das bestätigte Ziel zurück (US11). `main.py` veranlasst die Speicherung. |
 
 #### `report.py` (Patrick)
 
@@ -424,7 +426,7 @@ Fitlog/
 |----------|---------------|
 | `make_safe(text)` | Setzt ein `'` vor Text, den Excel sonst als Formel ausführen würde. |
 | `find_exercise(exercises, exercise_id)` | Sucht eine Übung über ihre ID. |
-| `export_weekly_report(data, today=None)` | Schreibt die Trainings der aktuellen Woche als CSV und zeigt eine Zusammenfassung an (US12). |
+| `export_weekly_report(exercises, workouts, goal, today=None)` | Schreibt die Trainings der aktuellen Woche als CSV und zeigt eine Zusammenfassung an (US12). |
 
 ### Starten
 
@@ -459,7 +461,7 @@ Alle gehören zur Standardbibliothek von Python, es muss nichts installiert werd
 python -m unittest discover -s tests -v
 ```
 
-**68 automatische Tests bestanden** (zuletzt geprüft am 4. Dezember 2026).
+**76 automatische Tests bestanden** (zuletzt geprüft am 4. Dezember 2026).
 Geprüft werden unter anderem Berechnungen, Fehleingaben, Speicherfehler und
 der vollständige Menüablauf mit einem echten Programmneustart.
 Dateitests verwenden temporäre Ordner und erfundene Daten.
@@ -509,3 +511,4 @@ für einen gefüllten aktuellen Wochenbericht neue Trainings mit heutigem Datum 
 ## 📝 Lizenz
 
 Dieses Projekt dient ausschliesslich **Ausbildungszwecken** im Modul Grundlagen Programmierung (Programming Foundations) an der FHNW.
+

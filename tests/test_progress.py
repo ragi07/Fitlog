@@ -12,9 +12,10 @@ from tests.sample_data import create_test_data
 
 
 def capture(function, inputs, *args):
+    """Führe eine Funktion mit vorgegebenen Eingaben aus und erfasse ihre Ausgabe."""
     output = StringIO()
     with patch("builtins.input", side_effect=inputs):
-        with redirect_stdout(output):
+        with patch("main.input", return_value=""), redirect_stdout(output):
             function(*args)
     return output.getvalue()
 
@@ -64,7 +65,10 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(self.data, before)
 
     def test_positive_progress_has_plus_sign(self):
-        output = capture(show_progress, ["2"], self.data)
+        output = capture(
+            show_progress, ["2"],
+            self.data["exercises"], self.data["workouts"]
+        )
         self.assertIn("First weight: 40 kg", output)
         self.assertIn("Last weight: 47.5 kg", output)
         self.assertIn("Best weight: 47.5 kg", output)
@@ -72,32 +76,50 @@ class ProgressTests(unittest.TestCase):
 
     def test_negative_progress_has_minus_sign(self):
         self.data["workouts"][3]["weight"] = 35.0
-        output = capture(show_progress, ["2"], self.data)
+        output = capture(
+            show_progress, ["2"],
+            self.data["exercises"], self.data["workouts"]
+        )
         self.assertIn("Progress: -5 kg", output)
 
     def test_unchanged_weight_has_zero_progress(self):
         for workout in self.data["workouts"]:
             workout["weight"] = 40.0
-        output = capture(show_progress, ["2"], self.data)
+        output = capture(
+            show_progress, ["2"],
+            self.data["exercises"], self.data["workouts"]
+        )
         self.assertIn("Progress: +0 kg", output)
 
     def test_insufficient_entries_message(self):
-        output = capture(show_progress, ["1"], self.data)
+        output = capture(
+            show_progress, ["1"],
+            self.data["exercises"], self.data["workouts"]
+        )
         self.assertIn("Not enough entries (at least 2 needed).", output)
 
     def test_cancel_does_not_show_a_result(self):
-        output = capture(show_progress, ["0"], self.data)
+        output = capture(
+            show_progress, ["0"],
+            self.data["exercises"], self.data["workouts"]
+        )
         self.assertNotIn("First weight:", output)
         self.assertNotIn("Not enough entries", output)
 
     def test_no_exercises(self):
         self.data["exercises"] = []
         self.data["workouts"] = []
-        output = capture(show_progress, [], self.data)
+        output = capture(
+            show_progress, [],
+            self.data["exercises"], self.data["workouts"]
+        )
         self.assertIn("No exercises available.", output)
 
     def test_invalid_selection_retries(self):
-        output = capture(show_progress, ["abc", "3", "2"], self.data)
+        output = capture(
+            show_progress, ["abc", "3", "2"],
+            self.data["exercises"], self.data["workouts"]
+        )
         self.assertIn("Please enter a whole number.", output)
         self.assertIn("Please choose a number from 0 to 2.", output)
         self.assertIn("Progress: +7.5 kg", output)
@@ -112,3 +134,4 @@ class ProgressTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

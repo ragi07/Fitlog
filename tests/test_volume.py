@@ -1,4 +1,4 @@
-"""US9: Erste Tests für die Volumenberechnung."""
+"""Tests für Volumenberechnung, Gruppierung und Sortierung."""
 
 from copy import deepcopy
 import unittest
@@ -74,3 +74,4 @@ class VolumeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

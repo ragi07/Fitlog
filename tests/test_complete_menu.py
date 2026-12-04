@@ -31,7 +31,7 @@ class CompleteMenuTests(unittest.TestCase):
     def run_menu(self, answers, data=None):
         output = StringIO()
         with patch("builtins.input", side_effect=answers):
-            with redirect_stdout(output):
+            with patch("main.input", return_value=""), redirect_stdout(output):
                 main(data)
         return output.getvalue()
 
@@ -46,7 +46,7 @@ class CompleteMenuTests(unittest.TestCase):
         data = create_test_data()
         save_data(data)
         before = Path("data/fitlog.json").read_bytes()
-        with patch("main.save_data") as save:
+        with patch("storage.os.replace") as save:
             output = self.run_menu(["3", "PRESS", "0"])
         save.assert_not_called()
         self.assertIn("Chest: Bench Press", output)
@@ -68,7 +68,7 @@ class CompleteMenuTests(unittest.TestCase):
         ]
         output = StringIO()
         with patch("builtins.input", side_effect=answers) as question:
-            with redirect_stdout(output):
+            with patch("main.input", return_value=""), redirect_stdout(output):
                 main()
         date_questions = [
             call for call in question.call_args_list
@@ -85,7 +85,7 @@ class CompleteMenuTests(unittest.TestCase):
             "format": "fitlog-v1", "exercises": [],
             "workouts": [], "weekly_goal": 3
         }
-        with patch("main.save_data") as save:
+        with patch("storage.os.replace") as save:
             output = self.run_menu(["4", "0"], data)
         save.assert_not_called()
         self.assertIn("Please add an exercise first", output)
@@ -109,7 +109,7 @@ class CompleteMenuTests(unittest.TestCase):
             before = deepcopy(data)
             save_data(data)
             before_file = Path("data/fitlog.json").read_bytes()
-            with patch("main.save_data") as save:
+            with patch("storage.os.replace") as save:
                 self.run_menu(answers, data)
             save.assert_not_called()
             self.assertEqual(data, before)
@@ -149,7 +149,7 @@ class CompleteMenuTests(unittest.TestCase):
         before = deepcopy(data)
         save_data(data)
         before_file = Path("data/fitlog.json").read_bytes()
-        with patch("main.save_data", side_effect=OSError("write error")):
+        with patch("storage.os.replace", side_effect=OSError("write error")):
             output = self.run_menu(answers, data)
         self.assertEqual(data, before)
         self.assertEqual(Path("data/fitlog.json").read_bytes(), before_file)
@@ -159,13 +159,13 @@ class CompleteMenuTests(unittest.TestCase):
     def test_complete_console_workflow_and_restart(self):
         script = Path(__file__).resolve().parents[1] / "main.py"
         answers = [
-            "2", "New Exercise", "3",
-            "3", "new",
-            "4", "", "7", "3", "10", "50",
-            "4", "", "7", "2", "8", "55",
-            "6", "0", "7", "5", "8",
-            "9", "y", "1", "y", "10",
-            "5", "1", "y", "6", "0", "10", "0"
+            "2", "New Exercise", "3", "",
+            "3", "new", "",
+            "4", "", "7", "3", "10", "50", "",
+            "4", "", "7", "2", "8", "55", "",
+            "6", "0", "", "7", "5", "", "8", "",
+            "9", "y", "1", "y", "", "10", "",
+            "5", "1", "y", "", "6", "0", "", "10", "", "0"
         ]
         result = subprocess.run(
             [sys.executable, "-B", str(script)],
@@ -189,7 +189,7 @@ class CompleteMenuTests(unittest.TestCase):
 
         restarted = subprocess.run(
             [sys.executable, "-B", str(script)],
-            input="6\n0\n7\n5\n8\n9\nn\n10\n0\n",
+            input="6\n0\n\n7\n5\n\n8\n\n9\nn\n\n10\n\n0\n",
             text=True, capture_output=True, check=True,
         )
         self.assertIn("Legs: 880", restarted.stdout)
@@ -200,3 +200,4 @@ class CompleteMenuTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

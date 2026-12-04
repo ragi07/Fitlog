@@ -32,7 +32,7 @@ class MenuStorageTests(unittest.TestCase):
     def run_menu(self, answers, data=None):
         output = StringIO()
         with patch("builtins.input", side_effect=answers):
-            with redirect_stdout(output):
+            with patch("main.input", return_value=""), redirect_stdout(output):
                 main(data)
         return output.getvalue()
 
@@ -75,7 +75,8 @@ class MenuStorageTests(unittest.TestCase):
         self.assertEqual(file.read_text(encoding="utf-8"), "{broken")
 
     def test_load_error_is_reported_without_menu(self):
-        with patch("main.load_data", side_effect=OSError("read error")):
+        save_data(create_test_data())
+        with patch("storage.open", side_effect=OSError("read error")):
             output = self.run_menu([])
         self.assertIn("Could not load the training data", output)
         self.assertNotIn("Choose an option", output)
@@ -97,11 +98,11 @@ class MenuStorageTests(unittest.TestCase):
         before_data = deepcopy(data)
         save_data(data)
         before_file = Path("data/fitlog.json").read_bytes()
-        with patch("goals.save_data", side_effect=OSError("write error")):
+        with patch("storage.os.replace", side_effect=OSError("write error")):
             output = self.run_menu(["9", "y", "4", "y", "0"], data)
         self.assertEqual(data, before_data)
         self.assertEqual(Path("data/fitlog.json").read_bytes(), before_file)
-        self.assertIn("could not be saved", output)
+        self.assertIn("Could not save the data", output)
         self.assertNotIn("Weekly goal saved.", output)
 
     def test_export_menu_uses_loaded_workouts(self):
@@ -143,7 +144,7 @@ class MenuStorageTests(unittest.TestCase):
         save_data(create_test_data())
         second = subprocess.run(
             [sys.executable, "-B", str(script)],
-            input="6\n0\n7\n2\n8\n0\n",
+            input="6\n0\n\n7\n2\n\n8\n\n0\n",
             text=True, capture_output=True, check=True,
         )
         self.assertIn("Progress: +7.5 kg", second.stdout)
@@ -166,3 +167,4 @@ class MenuStorageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

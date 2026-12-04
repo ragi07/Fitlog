@@ -126,8 +126,8 @@ Verantwortlich: Patrick, US10.
 - Bei einem fehlgeschlagenen Speichervorgang wird die Änderung im
   Arbeitsspeicher zurückgenommen und eine Fehlermeldung ausgegeben.
 - Beim Schreiben bleiben Umlaute durch `ensure_ascii=False` erhalten.
-  Nicht endliche Gewichte werden bei der Eingabe und beim Laden abgelehnt.
-  `save_data()` selbst prüft den Bestand nicht nochmals.
+  Nicht endliche Gewichte werden bei der Eingabe, beim Laden und vor dem
+  Schreiben abgelehnt. `save_data()` prüft auch Schlüssel und Übungsreferenzen.
 
 ## CSV-Export
 
@@ -158,10 +158,28 @@ verändert die gespeicherten Trainingsdaten nicht.
 | Raul | Historie, Fortschritt, Gruppenvolumen | Unveränderte Speicherreihenfolge; lesender Zugriff auf Übungen und Trainings |
 | Patrick | Laden/Speichern, Ziel, Export | Formatprüfung und Speicherfehler mit allen Bereichen |
 
-`storage.py` stellt `load_data() -> dict` und `save_data(data) -> None` bereit.
-`main.py` lädt den Bestand und speichert Änderungen aus den Menüpunkten 2, 4 und 5.
-Die Zieländerung wird in `goals.py` gespeichert.
-Fachfunktionen erhalten den Bestand bzw. die benötigten Listen als
-Parameter; sie lesen nicht jeweils eigene Dateikopien ein.
+`storage.py` stellt `load_data()` und `save_data(data, previous_data=None)` bereit.
+`load_data()` liefert den geprüften Bestand oder bei Dateizugriffsfehlern `None`.
+Fehlerhafte vorhandene Daten führen weiterhin zum Programmabbruch.
+`save_data()` liefert bei Erfolg `True`, bei einem Fehler `False`.
+Mit übergebenem Vorzustand stellt es bei Fehlern den bisherigen Bestand wieder her.
+Unveränderte Daten werden nicht erneut geschrieben.
+
+`main.py` lädt den Bestand und ruft für Änderungen aus den Menüpunkten 2, 4, 5
+und 9 denselben Speichervorgang auf. `goals.py` gibt das bestätigte Wochenziel
+zurück und schreibt selbst keine Datei mehr.
+
+Fachfunktionen erhalten nur die benötigten Listen und Werte als Parameter:
+
+| Funktion | Parameter |
+| --- | --- |
+| `show_history`, `show_progress`, `show_volume` | `exercises, workouts` |
+| `weekly_goal_menu` | `workouts, goal` |
+| `export_weekly_report` | `exercises, workouts, goal, today=None` |
+
+Sie lesen nicht jeweils eigene Dateikopien ein. Die lokalen Variablen
+`exercises` und `workouts` werden bei jedem Menüdurchlauf aus `data` gelesen,
+damit sie auch nach einer zurückgenommenen Änderung auf die aktuellen Listen zeigen.
 
 Die zwölf Aufgaben sind in [user_stories.md](user_stories.md) verlinkt.
+
